@@ -2,12 +2,14 @@
 Calcul et rendu des valeurs SHAP pour les 3 modèles.
 Compatible Streamlit (rendu Matplotlib).
 """
+from __future__ import annotations
 
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
+from typing import Optional
 
 try:
     import shap
@@ -23,7 +25,7 @@ def get_shap_figure(
     X_input: np.ndarray,
     predicted_class_index: int,
     model_type: str = "random_forest",
-) -> plt.Figure | None:
+) -> Optional[plt.Figure]:
     """
     Retourne une figure Matplotlib du waterfall SHAP pour la classe prédite.
     Fonctionne en mode dégradé (barres simples) si SHAP non installé.
@@ -89,7 +91,7 @@ def get_shap_figure(
     return _fallback_importance(model, feature_names, model_type)
 
 
-def _fallback_importance(model, feature_names: list, model_type: str) -> plt.Figure:
+def _fallback_importance(model, feature_names: list, model_type: str) -> Optional[plt.Figure]:
     """Graphique de remplacement basé sur l'importance des features."""
     try:
         if hasattr(model, "feature_importances_"):

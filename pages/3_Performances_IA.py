@@ -10,7 +10,6 @@ import streamlit as st
 import json
 import numpy as np
 import plotly.graph_objects as go
-import plotly.figure_factory as ff
 from core.profiles import PROFILES
 
 st.set_page_config(page_title="Performances IA — Cardiac-AI", page_icon="📈", layout="wide")
@@ -81,20 +80,36 @@ if "random_forest" in metrics and "confusion_matrix" in metrics["random_forest"]
     cm = np.array(metrics["random_forest"]["confusion_matrix"])
     labels = [f"Profil {i}" for i in range(1, 5)]
 
-    fig_cm = ff.create_annotated_heatmap(
+    # Annotations textuelles dans chaque cellule
+    annotations = []
+    for i in range(len(cm)):
+        for j in range(len(cm[i])):
+            annotations.append(dict(
+                x=j, y=i,
+                text=str(cm[i][j]),
+                showarrow=False,
+                font=dict(color="white", size=14, family="Arial Black"),
+            ))
+
+    fig_cm = go.Figure(go.Heatmap(
         z=cm,
         x=[f"Prédit {l}" for l in labels],
         y=[f"Réel {l}" for l in labels],
         colorscale="Blues",
         showscale=True,
-        font_colors=["white"],
-    )
+        hovertemplate="Réel: %{y}<br>Prédit: %{x}<br>Count: %{z}<extra></extra>",
+    ))
     fig_cm.update_layout(
+        annotations=annotations,
         paper_bgcolor=CARD_BG,
         plot_bgcolor=DARK_BG,
         font=dict(color=TEXT_MAIN),
+        xaxis=dict(tickfont=dict(color=TEXT_MAIN), side="bottom"),
+        yaxis=dict(tickfont=dict(color=TEXT_MAIN), autorange="reversed"),
         height=380,
         margin=dict(l=10, r=10, t=30, b=10),
+        title=dict(text="Matrice de confusion — Random Forest (train set)",
+                   font=dict(color=TEXT_MUT, size=13)),
     )
     st.plotly_chart(fig_cm, use_container_width=True)
 
