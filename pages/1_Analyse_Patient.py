@@ -238,40 +238,39 @@ if analyser or "last_result" in st.session_state:
             color, arrow, statut = _signal(val, lo, hi, inverted=inv)
             msg = msgs.get(statut, "")
             unit = "ms" if label in ("SDNN", "rMSSD") else ("%" if label == "pNN50" else ("bpm" if label == "FC repos" else ""))
-            rows_html += f"""
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;
-                         padding:8px 0;border-bottom:1px solid #1e3a5f;">
-                <div style="flex:0 0 80px;">
-                    <span style="color:#f8fafc;font-size:12px;font-weight:600;">{label}</span><br>
-                    <span style="color:#64748b;font-size:10px;">{hint}</span>
-                </div>
-                <div style="flex:0 0 90px;text-align:center;">
-                    <span style="color:{color};font-size:14px;font-weight:700;">{val} {unit}</span><br>
-                    <span style="color:{color};font-size:10px;">{arrow} {statut}</span>
-                </div>
-                <div style="flex:1;padding-left:12px;">
-                    <span style="color:#94a3b8;font-size:11px;line-height:1.5;">{msg}</span>
-                </div>
-            </div>"""
+            rows_html += (
+                f'<div style="display:flex;justify-content:space-between;align-items:flex-start;'
+                f'padding:8px 0;border-bottom:1px solid #1e3a5f;">'
+                f'<div style="flex:0 0 80px;">'
+                f'<span style="color:#f8fafc;font-size:12px;font-weight:600;">{label}</span><br>'
+                f'<span style="color:#64748b;font-size:10px;">{hint}</span>'
+                f'</div>'
+                f'<div style="flex:0 0 90px;text-align:center;">'
+                f'<span style="color:{color};font-size:14px;font-weight:700;">{val} {unit}</span><br>'
+                f'<span style="color:{color};font-size:10px;">{arrow} {statut}</span>'
+                f'</div>'
+                f'<div style="flex:1;padding-left:12px;">'
+                f'<span style="color:#94a3b8;font-size:11px;line-height:1.5;">{msg}</span>'
+                f'</div></div>'
+            )
 
         profil_obj_interp = PROFILES[profil_id]
-        st.markdown(f"""
-        <div style="background:#1e293b;border:1px solid #334155;
-                     border-left:4px solid {profil_obj_interp['couleur']};
-                     border-radius:8px;padding:14px 16px;margin-top:4px;">
-            <div style="color:{profil_obj_interp['couleur']};font-size:12px;
-                         font-weight:700;margin-bottom:10px;">
-                {profil_obj_interp['icon']} Interprétation médicale du profil VFC
-            </div>
-            {rows_html}
-            <div style="margin-top:10px;padding:8px 10px;background:#0f172a;border-radius:6px;">
-                <span style="color:#64748b;font-size:10px;">
-                    Réf. : Task Force ESC/NASPE <em>Circulation</em> 1996 ·
-                    Christensen AH et al. <em>J Heart Lung Transplant</em> 2023
-                </span>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+        html_radar = (
+            f'<div style="background:#1e293b;border:1px solid #334155;'
+            f'border-left:4px solid {profil_obj_interp["couleur"]};'
+            f'border-radius:8px;padding:14px 16px;margin-top:4px;">'
+            f'<div style="color:{profil_obj_interp["couleur"]};font-size:12px;'
+            f'font-weight:700;margin-bottom:10px;">'
+            f'{profil_obj_interp["icon"]} Interprétation médicale du profil VFC'
+            f'</div>'
+            f'{rows_html}'
+            f'<div style="margin-top:10px;padding:8px 10px;background:#0f172a;border-radius:6px;">'
+            f'<span style="color:#64748b;font-size:10px;">'
+            f'R\u00e9f. : Task Force ESC/NASPE <em>Circulation</em> 1996 \u00b7 '
+            f'Christensen AH et al. <em>J Heart Lung Transplant</em> 2023'
+            f'</span></div></div>'
+        )
+        st.markdown(html_radar, unsafe_allow_html=True)
 
     # ── SHAP ───────────────────────────────────────────────────────────────
     section_header("Explicabilité IA (SHAP)", "Facteurs ayant influencé la prédiction")
