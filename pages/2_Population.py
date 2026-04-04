@@ -367,6 +367,135 @@ if uploaded:
         height=380,
     )
 
+    # ── Explication du tableau ────────────────────────────────────────────
+    st.markdown("""
+    <div style="background:#1e293b;border:1px solid #334155;border-left:4px solid #3b82f6;
+                 border-radius:8px;padding:16px 20px;margin-top:8px;margin-bottom:8px;">
+        <div style="color:#3b82f6;font-size:12px;font-weight:700;margin-bottom:10px;">
+            📋 Comment lire ce tableau ?
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+            <div style="color:#94a3b8;font-size:12px;line-height:1.7;">
+                <strong style="color:#f8fafc;">Profil prédit</strong> — Classification du patient
+                parmi les 4 profils physiopathologiques par le modèle Random Forest.
+                La couleur indique le profil : 🟢 Sain · 🔴 Dénervation · 🟠 Partielle · 🔵 Avancée.
+            </div>
+            <div style="color:#94a3b8;font-size:12px;line-height:1.7;">
+                <strong style="color:#f8fafc;">Score autonome (0–100)</strong> — Indice composite
+                calculé à partir de SDNN, rMSSD, pNN50 et LF/HF. Plus le score est élevé,
+                meilleure est la récupération du système nerveux autonome.
+                Score &gt; 60 = bon pronostic.
+            </div>
+            <div style="color:#94a3b8;font-size:12px;line-height:1.7;">
+                <strong style="color:#f8fafc;">Prob. réinnervation (%)</strong> — Probabilité
+                combinée d'appartenir aux Profils 3 ou 4 (réinnervation partielle ou avancée).
+                Calculée comme : P(profil 3) × 0,5 + P(profil 4).
+                Valeur &gt; 50 % = réinnervation probable.
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    # ── Signification médicale des paramètres ─────────────────────────────
+    st.markdown("""
+    <div style="background:#1e293b;border:1px solid #334155;border-radius:8px;
+                 padding:20px 24px;margin-top:4px;margin-bottom:20px;">
+        <div style="color:#f8fafc;font-size:14px;font-weight:700;margin-bottom:16px;">
+            🔬 Signification médicale des paramètres
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+
+            <div style="background:#0f172a;border-radius:6px;padding:14px;">
+                <div style="color:#3b82f6;font-size:12px;font-weight:700;margin-bottom:6px;">
+                    SDNN (ms) — Variabilité globale
+                </div>
+                <div style="color:#94a3b8;font-size:12px;line-height:1.7;">
+                    Écart-type de tous les intervalles R-R sur 24h. Reflète l'ensemble des
+                    mécanismes régulateurs du système nerveux autonome (sympathique + parasympathique).
+                    <br><strong style="color:#f8fafc;">Norme : 100–150 ms.</strong>
+                    Un SDNN &lt; 50 ms indique une dénervation quasi-totale.
+                    C'est le marqueur le plus robuste de la réinnervation post-transplantation.
+                </div>
+            </div>
+
+            <div style="background:#0f172a;border-radius:6px;padding:14px;">
+                <div style="color:#8b5cf6;font-size:12px;font-weight:700;margin-bottom:6px;">
+                    rMSSD (ms) — Activité parasympathique
+                </div>
+                <div style="color:#94a3b8;font-size:12px;line-height:1.7;">
+                    Racine carrée de la moyenne des différences au carré entre intervalles R-R
+                    successifs. Marqueur spécifique de l'activité vagale (nerf parasympathique).
+                    <br><strong style="color:#f8fafc;">Norme : 30–50 ms.</strong>
+                    Très bas (&lt; 15 ms) en dénervation complète.
+                    Récupère lentement — signe tardif de réinnervation parasympathique.
+                </div>
+            </div>
+
+            <div style="background:#0f172a;border-radius:6px;padding:14px;">
+                <div style="color:#22c55e;font-size:12px;font-weight:700;margin-bottom:6px;">
+                    pNN50 (%) — Proportion intervalles longs
+                </div>
+                <div style="color:#94a3b8;font-size:12px;line-height:1.7;">
+                    Pourcentage d'intervalles R-R consécutifs différant de plus de 50 ms.
+                    Corrélé au tonus vagal, indicateur de la réactivité parasympathique.
+                    <br><strong style="color:#f8fafc;">Norme : 15–25 %.</strong>
+                    Proche de 0 % en post-transplantation immédiate.
+                    Une valeur &gt; 5 % témoigne d'une réinnervation parasympathique débutante.
+                </div>
+            </div>
+
+            <div style="background:#0f172a;border-radius:6px;padding:14px;">
+                <div style="color:#f97316;font-size:12px;font-weight:700;margin-bottom:6px;">
+                    LF/HF — Balance sympatho-vagale
+                </div>
+                <div style="color:#94a3b8;font-size:12px;line-height:1.7;">
+                    Ratio des puissances spectrales basse fréquence (0,04–0,15 Hz, sympathique)
+                    sur haute fréquence (0,15–0,40 Hz, parasympathique).
+                    <br><strong style="color:#f8fafc;">Norme : 1,5–2,5.</strong>
+                    Un ratio élevé (&gt; 3,5) reflète la dominance sympathique caractéristique
+                    de la dénervation post-transplantation.
+                </div>
+            </div>
+
+            <div style="background:#0f172a;border-radius:6px;padding:14px;">
+                <div style="color:#ef4444;font-size:12px;font-weight:700;margin-bottom:6px;">
+                    FC repos (bpm) — Fréquence cardiaque basale
+                </div>
+                <div style="color:#94a3b8;font-size:12px;line-height:1.7;">
+                    Fréquence cardiaque au repos en l'absence de toute stimulation.
+                    Le cœur dénervé perd le tonus vagal qui ralentit normalement la FC.
+                    <br><strong style="color:#f8fafc;">Norme : 60–75 bpm.</strong>
+                    En dénervation complète : 90–110 bpm (tachycardie de dénervation).
+                    La normalisation progressive de la FC reflète la réinnervation sympathique.
+                </div>
+            </div>
+
+            <div style="background:#0f172a;border-radius:6px;padding:14px;">
+                <div style="color:#64748b;font-size:12px;font-weight:700;margin-bottom:6px;">
+                    Délai post-greffe · Rejets · FEVG
+                </div>
+                <div style="color:#94a3b8;font-size:12px;line-height:1.7;">
+                    <strong style="color:#f8fafc;">Délai post-greffe (mois)</strong> : facteur
+                    temporel majeur — la réinnervation progresse avec le temps (pic à 3–5 ans).<br>
+                    <strong style="color:#f8fafc;">Épisodes de rejet</strong> : chaque épisode
+                    retarde ou compromet la réinnervation par inflammation chronique.<br>
+                    <strong style="color:#f8fafc;">FEVG (%)</strong> : fraction d'éjection
+                    ventriculaire gauche — marqueur de la fonction systolique globale du greffon.
+                </div>
+            </div>
+
+        </div>
+        <div style="margin-top:14px;padding:10px 14px;background:#0f172a;border-radius:6px;">
+            <span style="color:#64748b;font-size:11px;">
+                📚 Sources : Task Force ESC/NASPE — Standards HRV, <em>Circulation</em> 1996 ·
+                Bengel FM et al. <em>Circulation</em> 2001 ·
+                Christensen AH et al. <em>J Heart Lung Transplant</em> 2023 ·
+                Méta-analyse Cardiac-AI (23 études, n=1 247, 1991–2024)
+            </span>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
     # Export
     st.markdown("---")
     col_e1, _ = st.columns([1, 3])
