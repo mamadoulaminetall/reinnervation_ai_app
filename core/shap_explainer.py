@@ -43,52 +43,85 @@ def get_shap_figure(
             else:
                 sv = shap_values[0]
 
-            fig, ax = plt.subplots(figsize=(8, 5))
-            fig.patch.set_facecolor("#1e293b")
-            ax.set_facecolor("#1e293b")
-
-            # Tri par importance absolue
-            order = np.argsort(np.abs(sv))
-            sv_sorted = sv[order]
-            names_sorted = [feature_names[i] for i in order]
-
-            colors = ["#ef4444" if v < 0 else "#22c55e" for v in sv_sorted]
-            bars = ax.barh(names_sorted, sv_sorted, color=colors, edgecolor="none", height=0.6)
-
-            ax.axvline(0, color="#94a3b8", linewidth=1, linestyle="--")
-            ax.set_xlabel("Valeur SHAP (impact sur la prédiction)", color="#f8fafc", fontsize=10)
-            ax.set_title("Facteurs explicatifs de la prédiction (SHAP)", color="#f8fafc", fontsize=11, fontweight="bold")
-            ax.tick_params(colors="#f8fafc")
-            for spine in ax.spines.values():
-                spine.set_edgecolor("#475569")
-
-            # Annotations
-            for bar, v in zip(bars, sv_sorted):
-                ax.text(
-                    v + (0.001 if v >= 0 else -0.001),
-                    bar.get_y() + bar.get_height() / 2,
-                    f"{v:+.3f}",
-                    va="center",
-                    ha="left" if v >= 0 else "right",
-                    color="#f8fafc",
-                    fontsize=8,
-                )
-
-            legend = [
-                mpatches.Patch(color="#22c55e", label="↑ Favorise ce profil"),
-                mpatches.Patch(color="#ef4444", label="↓ Défavorise ce profil"),
-            ]
-            ax.legend(handles=legend, facecolor="#1e293b", edgecolor="#475569",
-                      labelcolor="#f8fafc", fontsize=9)
-
-            plt.tight_layout()
-            return fig
+            return _render_shap_bar(sv, feature_names, title="Facteurs explicatifs de la prédiction (SHAP)")
 
         except Exception as e:
             print(f"SHAP TreeExplainer error: {e}")
 
+    if model_type == "svm":
+        try:
+            sv = _svm_sensitivity(model, X_input, predicted_class_index)
+            return _render_shap_bar(sv, feature_names,
+                                    title="Sensibilité des variables (SVM — analyse de perturbation)")
+        except Exception as e:
+            print(f"SVM sensitivity error: {e}")
+
     # ── Mode dégradé : importance des features du RF ────────────────────────
     return _fallback_importance(model, feature_names, model_type)
+
+
+def _svm_sensitivity(model, X_input: np.ndarray, class_idx: int) -> np.ndarray:
+    """
+    Approximation SHAP pour SVM par perturbation individuelle de chaque feature.
+    Pour chaque variable, mesure l'impact ±10 % sur la probabilité de la classe prédite.
+    """
+    x = X_input.copy().astype(float)
+    base_proba = model.predict_proba(x)[0][class_idx]
+    n_features = x.shape[1]
+    sensitivity = np.zeros(n_features)
+
+    for i in range(n_features):
+        delta = abs(x[0, i]) * 0.1 + 1e-6  # perturbation de 10 %
+        x_plus = x.copy(); x_plus[0, i] += delta
+        x_minus = x.copy(); x_minus[0, i] -= delta
+        p_plus  = model.predict_proba(x_plus)[0][class_idx]
+        p_minus = model.predict_proba(x_minus)[0][class_idx]
+        sensitivity[i] = (p_plus - p_minus) / (2 * delta)
+
+    return sensitivity
+
+
+def _render_shap_bar(sv: np.ndarray, feature_names: list, title: str) -> plt.Figure:
+    """Rendu commun barre horizontale pour SHAP / sensibilité."""
+    order = np.argsort(np.abs(sv))
+    sv_sorted = sv[order]
+    names_sorted = [feature_names[i] for i in order]
+
+    fig, ax = plt.subplots(figsize=(8, 5))
+    fig.patch.set_facecolor("#1e293b")
+    ax.set_facecolor("#1e293b")
+
+    colors = ["#ef4444" if v < 0 else "#22c55e" for v in sv_sorted]
+    bars = ax.barh(names_sorted, sv_sorted, color=colors, edgecolor="none", height=0.6)
+
+    ax.axvline(0, color="#94a3b8", linewidth=1, linestyle="--")
+    ax.set_xlabel("Impact sur la prédiction", color="#f8fafc", fontsize=10)
+    ax.set_title(title, color="#f8fafc", fontsize=11, fontweight="bold")
+    ax.tick_params(colors="#f8fafc")
+    for spine in ax.spines.values():
+        spine.set_edgecolor("#475569")
+
+    for bar, v in zip(bars, sv_sorted):
+        if abs(v) > 0:
+            ax.text(
+                v + (abs(sv_sorted).max() * 0.01 if v >= 0 else -abs(sv_sorted).max() * 0.01),
+                bar.get_y() + bar.get_height() / 2,
+                f"{v:+.3f}",
+                va="center",
+                ha="left" if v >= 0 else "right",
+                color="#f8fafc",
+                fontsize=8,
+            )
+
+    legend = [
+        mpatches.Patch(color="#22c55e", label="↑ Favorise ce profil"),
+        mpatches.Patch(color="#ef4444", label="↓ Défavorise ce profil"),
+    ]
+    ax.legend(handles=legend, facecolor="#1e293b", edgecolor="#475569",
+              labelcolor="#f8fafc", fontsize=9)
+
+    plt.tight_layout()
+    return fig
 
 
 def _fallback_importance(model, feature_names: list, model_type: str) -> Optional[plt.Figure]:

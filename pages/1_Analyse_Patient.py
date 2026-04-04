@@ -192,6 +192,87 @@ if analyser or "last_result" in st.session_state:
             use_container_width=True,
         )
 
+        # ── Interprétation médicale du radar VFC ──────────────────────────
+        # Évaluation de chaque paramètre vs valeur normale de référence
+        def _signal(val, normal_lo, normal_hi, inverted=False):
+            """Retourne (couleur, flèche, texte_statut)"""
+            if inverted:
+                if val > normal_hi:   return "#ef4444", "↑", "élevé"
+                if val < normal_lo:   return "#22c55e", "↓", "bas"
+                return "#22c55e", "✓", "normal"
+            else:
+                if val < normal_lo:   return "#ef4444", "↓", "bas"
+                if val > normal_hi:   return "#f97316", "↑", "élevé"
+                return "#22c55e", "✓", "normal"
+
+        items = [
+            ("SDNN", sdnn,     100, 150, False,
+             "Variabilité globale 24h",
+             {"bas": "dénervation marquée — réinnervation absente ou très précoce",
+              "élevé": "bonne récupération autonome globale",
+              "normal": "variabilité dans les normes de référence"}),
+            ("rMSSD", rmssd,   30,  50,  False,
+             "Tonus parasympathique",
+             {"bas": "activité vagale absente — caractéristique du greffon dénervé",
+              "élevé": "tonus vagal bien récupéré",
+              "normal": "activité parasympathique dans les normes"}),
+            ("pNN50", pnn50,   15,  25,  False,
+             "Réactivité vagale",
+             {"bas": "absence de réactivité parasympathique — signe précoce de dénervation",
+              "élevé": "réactivité vagale normale voire augmentée",
+              "normal": "réactivité parasympathique préservée"}),
+            ("LF/HF", lf_hf,  1.5, 2.5, True,
+             "Balance sympatho-vagale",
+             {"élevé": "dominance sympathique — typique post-transplantation",
+              "bas": "équilibre sympatho-vagal restauré",
+              "normal": "balance sympatho-vagale dans les normes"}),
+            ("FC repos", fc_repos, 60, 75, True,
+             "Fréquence cardiaque basale",
+             {"élevé": "tachycardie de dénervation — perte du frein vagal",
+              "bas": "FC bien contrôlée — réinnervation probable",
+              "normal": "fréquence cardiaque dans les normes"}),
+        ]
+
+        rows_html = ""
+        for label, val, lo, hi, inv, hint, msgs in items:
+            color, arrow, statut = _signal(val, lo, hi, inverted=inv)
+            msg = msgs.get(statut, "")
+            unit = "ms" if label in ("SDNN", "rMSSD") else ("%" if label == "pNN50" else ("bpm" if label == "FC repos" else ""))
+            rows_html += f"""
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;
+                         padding:8px 0;border-bottom:1px solid #1e3a5f;">
+                <div style="flex:0 0 80px;">
+                    <span style="color:#f8fafc;font-size:12px;font-weight:600;">{label}</span><br>
+                    <span style="color:#64748b;font-size:10px;">{hint}</span>
+                </div>
+                <div style="flex:0 0 90px;text-align:center;">
+                    <span style="color:{color};font-size:14px;font-weight:700;">{val} {unit}</span><br>
+                    <span style="color:{color};font-size:10px;">{arrow} {statut}</span>
+                </div>
+                <div style="flex:1;padding-left:12px;">
+                    <span style="color:#94a3b8;font-size:11px;line-height:1.5;">{msg}</span>
+                </div>
+            </div>"""
+
+        profil_obj_interp = PROFILES[profil_id]
+        st.markdown(f"""
+        <div style="background:#1e293b;border:1px solid #334155;
+                     border-left:4px solid {profil_obj_interp['couleur']};
+                     border-radius:8px;padding:14px 16px;margin-top:4px;">
+            <div style="color:{profil_obj_interp['couleur']};font-size:12px;
+                         font-weight:700;margin-bottom:10px;">
+                {profil_obj_interp['icon']} Interprétation médicale du profil VFC
+            </div>
+            {rows_html}
+            <div style="margin-top:10px;padding:8px 10px;background:#0f172a;border-radius:6px;">
+                <span style="color:#64748b;font-size:10px;">
+                    Réf. : Task Force ESC/NASPE <em>Circulation</em> 1996 ·
+                    Christensen AH et al. <em>J Heart Lung Transplant</em> 2023
+                </span>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
     # ── SHAP ───────────────────────────────────────────────────────────────
     section_header("Explicabilité IA (SHAP)", "Facteurs ayant influencé la prédiction")
     try:
