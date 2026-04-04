@@ -81,16 +81,16 @@ st.markdown("""
 col1, col2, col3, col4 = st.columns(4)
 
 pages = [
-    ("1_Analyse_Patient", "🩺", "Analyse Patient",
+    ("pages/1_Analyse_Patient.py", "🩺", "Analyse Patient",
      "Prédiction individuelle du profil de réinnervation avec explicabilité SHAP",
      "#3b82f6"),
-    ("2_Population", "👥", "Analyse Population",
+    ("pages/2_Population.py", "👥", "Analyse Population",
      "Import CSV multi-patients, distribution des profils, visualisations",
      "#8b5cf6"),
-    ("3_Performances_IA", "📈", "Performances IA",
+    ("pages/3_Performances_IA.py", "📈", "Performances IA",
      "Métriques de validation, courbes ROC, matrice de confusion",
      "#f97316"),
-    ("4_Methodo_Scientifique", "📚", "Base scientifique",
+    ("pages/4_Methodo_Scientifique.py", "📚", "Base scientifique",
      "Méthodologie, 4 profils, mécanismes physiopathologiques, références",
      "#22c55e"),
 ]
@@ -98,25 +98,23 @@ pages = [
 for col, (page, icon, titre, desc, couleur) in zip([col1, col2, col3, col4], pages):
     with col:
         st.markdown(f"""
-        <a href="/{page}" style="text-decoration:none;">
-            <div style="
-                background:#1e293b;
-                border:1px solid #334155;
-                border-top:3px solid {couleur};
-                border-radius:12px;
-                padding:24px 16px;
-                text-align:center;
-                cursor:pointer;
-                transition:all 0.2s;
-                min-height:180px;
-            ">
-                <div style="font-size:36px; margin-bottom:12px;">{icon}</div>
-                <div style="color:#f8fafc; font-size:15px; font-weight:600;
-                             margin-bottom:8px;">{titre}</div>
-                <div style="color:#64748b; font-size:12px; line-height:1.5;">{desc}</div>
-            </div>
-        </a>
+        <div style="
+            background:#1e293b;
+            border:1px solid #334155;
+            border-top:3px solid {couleur};
+            border-radius:12px;
+            padding:24px 16px;
+            text-align:center;
+            min-height:180px;
+        ">
+            <div style="font-size:36px; margin-bottom:12px;">{icon}</div>
+            <div style="color:#f8fafc; font-size:15px; font-weight:600;
+                         margin-bottom:8px;">{titre}</div>
+            <div style="color:#64748b; font-size:12px; line-height:1.5;">{desc}</div>
+        </div>
         """, unsafe_allow_html=True)
+        if st.button(f"Ouvrir →", key=page):
+            st.switch_page(page)
 
 # ── Disclaimer médical ──────────────────────────────────────────────────────
 st.markdown("""

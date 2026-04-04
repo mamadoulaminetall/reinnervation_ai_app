@@ -102,14 +102,14 @@ FEATURE_UNITS = {
 }
 
 FEATURE_RANGES = {
-    "sdnn":              (10,  200),
-    "rmssd":             (2,   80),
-    "pnn50":             (0,   35),
-    "lf_hf":             (0.5, 6.0),
-    "fc_repos":          (50,  130),
-    "delai_post_greffe": (0,   240),
-    "age_receveur":      (18,  80),
-    "nb_rejets":         (0,   10),
+    "sdnn":              (10.0,  200.0),
+    "rmssd":             (2.0,   80.0),
+    "pnn50":             (0.0,   35.0),
+    "lf_hf":             (0.5,   6.0),
+    "fc_repos":          (50,    130),
+    "delai_post_greffe": (0,     240),
+    "age_receveur":      (18,    80),
+    "nb_rejets":         (0,     10),
     "fevg":              (20,  80),
 }
 
