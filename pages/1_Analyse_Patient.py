@@ -69,27 +69,18 @@ with st.sidebar:
     st.markdown("---")
 
     st.markdown("**Paramètres de VFC (Holter 24h)**")
-    sdnn  = st.slider("SDNN (ms)",  *FEATURE_RANGES["sdnn"],
-                      value=FEATURE_DEFAULTS["sdnn"],  step=0.5)
-    rmssd = st.slider("rMSSD (ms)", *FEATURE_RANGES["rmssd"],
-                      value=FEATURE_DEFAULTS["rmssd"], step=0.5)
-    pnn50 = st.slider("pNN50 (%)",  *FEATURE_RANGES["pnn50"],
-                      value=FEATURE_DEFAULTS["pnn50"], step=0.1)
-    lf_hf = st.slider("LF/HF",     *FEATURE_RANGES["lf_hf"],
-                      value=FEATURE_DEFAULTS["lf_hf"], step=0.05)
+    sdnn  = st.slider("SDNN (ms)",  min_value=10.0,  max_value=200.0, value=55.0,  step=0.5)
+    rmssd = st.slider("rMSSD (ms)", min_value=2.0,   max_value=80.0,  value=18.0,  step=0.5)
+    pnn50 = st.slider("pNN50 (%)",  min_value=0.0,   max_value=35.0,  value=5.0,   step=0.1)
+    lf_hf = st.slider("LF/HF",     min_value=0.5,   max_value=6.0,   value=3.2,   step=0.05)
 
     st.markdown("---")
     st.markdown("**Données cliniques**")
-    fc_repos = st.slider("FC repos (bpm)", *FEATURE_RANGES["fc_repos"],
-                         value=int(FEATURE_DEFAULTS["fc_repos"]), step=1)
-    delai    = st.slider("Délai post-greffe (mois)", *FEATURE_RANGES["delai_post_greffe"],
-                         value=int(FEATURE_DEFAULTS["delai_post_greffe"]), step=1)
-    age      = st.slider("Âge receveur (ans)", *FEATURE_RANGES["age_receveur"],
-                         value=int(FEATURE_DEFAULTS["age_receveur"]), step=1)
-    rejets   = st.slider("Épisodes de rejet", *FEATURE_RANGES["nb_rejets"],
-                         value=int(FEATURE_DEFAULTS["nb_rejets"]), step=1)
-    fevg     = st.slider("FEVG (%)", *FEATURE_RANGES["fevg"],
-                         value=int(FEATURE_DEFAULTS["fevg"]), step=1)
+    fc_repos = st.slider("FC repos (bpm)",          min_value=50,  max_value=130, value=88,  step=1)
+    delai    = st.slider("Délai post-greffe (mois)", min_value=0,   max_value=240, value=18,  step=1)
+    age      = st.slider("Âge receveur (ans)",       min_value=18,  max_value=80,  value=50,  step=1)
+    rejets   = st.slider("Épisodes de rejet",        min_value=0,   max_value=10,  value=1,   step=1)
+    fevg     = st.slider("FEVG (%)",                 min_value=20,  max_value=80,  value=60,  step=1)
 
     st.markdown("---")
     model_choice = st.selectbox(
