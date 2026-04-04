@@ -11,9 +11,10 @@ import matplotlib
 matplotlib.use("Agg")
 
 from core.profiles import PROFILES, FEATURE_DEFAULTS, FEATURE_RANGES
-from core.predictor import predict_patient
+from core.predictor import predict_patient, get_model
 from core.recommendations import get_recommendations
 from core.shap_explainer import get_shap_figure
+import json
 from components.cards import (
     kpi_card, profil_badge, recommendation_card, section_header
 )
@@ -203,11 +204,11 @@ if analyser or "last_result" in st.session_state:
     # ── SHAP ───────────────────────────────────────────────────────────────
     section_header("Explicabilité IA (SHAP)", "Facteurs ayant influencé la prédiction")
     try:
-        model = __import__("core.predictor", fromlist=["get_model"]).get_model(model_choice)
-        classes_list = list(PROFILES.keys())
-        pred_class_idx = classes_list.index(profil_id)
+        model_obj = get_model(model_choice)
+        classes_list = result.get("classes", list(PROFILES.keys()))
+        pred_class_idx = classes_list.index(profil_id) if profil_id in classes_list else 0
         fig_shap = get_shap_figure(
-            model, result["X_raw"], pred_class_idx, model_type=model_choice
+            model_obj, result["X_raw"], pred_class_idx, model_type=model_choice
         )
         if fig_shap:
             st.pyplot(fig_shap)
@@ -228,7 +229,6 @@ if analyser or "last_result" in st.session_state:
     st.markdown("---")
     col_exp1, col_exp2, _ = st.columns([1, 1, 2])
     with col_exp1:
-        import json
         export_data = {
             "profil": profil_id,
             "profil_label": profil_obj["label"],
