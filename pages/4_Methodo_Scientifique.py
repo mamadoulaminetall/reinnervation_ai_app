@@ -36,6 +36,81 @@ st.markdown("""
 section_header("Évolution du SDNN post-transplantation", "Données poolées de la méta-analyse")
 st.plotly_chart(timeline_sdnn(), use_container_width=True)
 
+st.markdown("""
+<div style="background:#1e293b;border:1px solid #334155;border-left:4px solid #3b82f6;
+             border-radius:8px;padding:20px 24px;margin-top:4px;margin-bottom:28px;">
+    <div style="color:#3b82f6;font-size:14px;font-weight:700;margin-bottom:10px;">
+        📈 Comment lire ce graphique ?
+    </div>
+    <p style="color:#cbd5e1;font-size:13px;line-height:1.8;margin:0 0 14px 0;">
+        Ce graphique représente l'<strong style="color:#f8fafc;">évolution du SDNN</strong>
+        (écart-type de tous les intervalles R-R sur 24h) au fil du temps après la transplantation
+        cardiaque, sur la base des données poolées de notre méta-analyse
+        (<strong style="color:#f8fafc;">23 études, 1 247 patients, 1991–2024</strong>).
+        Le SDNN est l'indicateur global de la variabilité de la fréquence cardiaque (VFC)
+        — plus il est élevé, meilleur est le contrôle autonome du cœur.
+    </p>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px;">
+        <div style="background:#0f172a;border-radius:6px;padding:12px;text-align:center;">
+            <div style="color:#ef4444;font-size:20px;font-weight:700;">20–50 ms</div>
+            <div style="color:#fca5a5;font-size:11px;font-weight:600;margin-top:4px;">0–6 mois</div>
+            <div style="color:#64748b;font-size:11px;margin-top:4px;">
+                Dénervation complète · FC élevée · SDNN très bas
+            </div>
+        </div>
+        <div style="background:#0f172a;border-radius:6px;padding:12px;text-align:center;">
+            <div style="color:#f97316;font-size:20px;font-weight:700;">50–90 ms</div>
+            <div style="color:#fed7aa;font-size:11px;font-weight:600;margin-top:4px;">6–36 mois</div>
+            <div style="color:#64748b;font-size:11px;margin-top:4px;">
+                Réinnervation sympathique · récupération progressive
+            </div>
+        </div>
+        <div style="background:#0f172a;border-radius:6px;padding:12px;text-align:center;">
+            <div style="color:#3b82f6;font-size:20px;font-weight:700;">80–120 ms</div>
+            <div style="color:#93c5fd;font-size:11px;font-weight:600;margin-top:4px;">&gt; 36 mois</div>
+            <div style="color:#64748b;font-size:11px;margin-top:4px;">
+                Réinnervation mixte · valeurs proches de la normale
+            </div>
+        </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div style="background:#0f172a;border-radius:6px;padding:12px;">
+            <div style="color:#f8fafc;font-size:12px;font-weight:600;margin-bottom:6px;">
+                🔬 Mécanisme physiopathologique
+            </div>
+            <div style="color:#94a3b8;font-size:12px;line-height:1.7;">
+                La transplantation cardiaque entraîne une <strong style="color:#f8fafc;">section
+                complète des nerfs sympathiques et parasympathiques</strong>. La réinnervation
+                débute par la voie <strong style="color:#f97316;">sympathique</strong> (repousse
+                axonale guidée par le NGF, 1–2 mm/jour) et progresse de la base vers l'apex.
+                La réinnervation <strong style="color:#3b82f6;">parasympathique</strong> est
+                plus tardive, partielle et inconstante.
+            </div>
+        </div>
+        <div style="background:#0f172a;border-radius:6px;padding:12px;">
+            <div style="color:#f8fafc;font-size:12px;font-weight:600;margin-bottom:6px;">
+                📚 Références clés
+            </div>
+            <div style="color:#94a3b8;font-size:12px;line-height:1.7;">
+                • Bengel FM et al. <em>Circulation</em> 2001 : première démonstration TEP<br>
+                • Christensen AH et al. <em>J Heart Lung Transplant</em> 2023 : trajectoires VFC<br>
+                • Cornelissen VA et al. <em>Eur J Cardiovasc</em> 2012 : réponse à l'effort<br>
+                • Task Force ESC/NASPE <em>Circulation</em> 1996 : standards SDNN
+            </div>
+        </div>
+    </div>
+    <div style="margin-top:14px;padding:10px;background:#0f172a;border-radius:6px;">
+        <span style="color:#22c55e;font-size:12px;font-weight:600;">💡 Interprétation clinique : </span>
+        <span style="color:#94a3b8;font-size:12px;">
+            Un SDNN &gt; 80 ms à 3 ans post-transplantation est associé à une meilleure
+            tolérance à l'effort, une moindre incidence d'arythmies et un meilleur pronostic
+            fonctionnel à long terme. Il constitue un marqueur non invasif de la qualité de la
+            réinnervation, accessible via un simple Holter ECG 24h.
+        </span>
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
 # ── 4 profils ─────────────────────────────────────────────────────────────────
 section_header("Classification physiopathologique", "4 profils identifiés par ACP + clustering")
 

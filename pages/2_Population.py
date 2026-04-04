@@ -35,23 +35,37 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-# ── Template CSV ─────────────────────────────────────────────────────────────
+# ── Template & Échantillon CSV ───────────────────────────────────────────────
 TEMPLATE_COLS = FEATURES + ["patient_id"]
 template_df = pd.DataFrame(columns=TEMPLATE_COLS)
 template_csv = template_df.to_csv(index=False)
 
-col_dl, _ = st.columns([1, 3])
+# Chargement du fichier échantillon si disponible
+SAMPLE_PATH = Path(__file__).parent.parent / "data" / "test_patients_sample.csv"
+
+col_dl, col_sample, _ = st.columns([1, 1, 2])
 with col_dl:
     st.download_button(
-        "📥 Télécharger le template CSV",
+        "📥 Template CSV vide",
         data=template_csv,
         file_name="template_cardiac_ai.csv",
         mime="text/csv",
+        help="Colonnes requises sans données",
     )
+with col_sample:
+    if SAMPLE_PATH.exists():
+        sample_csv = SAMPLE_PATH.read_text()
+        st.download_button(
+            "🧪 Fichier test (60 patients)",
+            data=sample_csv,
+            file_name="test_patients_sample.csv",
+            mime="text/csv",
+            help="60 patients synthétiques couvrant les 4 profils — prêt à importer",
+        )
 
 # ── Upload ────────────────────────────────────────────────────────────────────
 uploaded = st.file_uploader(
-    "Importez votre fichier CSV",
+    "Importez votre fichier CSV (max 500 MB)",
     type=["csv"],
     help="Colonnes requises : sdnn, rmssd, pnn50, lf_hf, fc_repos, delai_post_greffe, age_receveur, nb_rejets, fevg",
 )
