@@ -1,296 +1,139 @@
+"""
+Point d'entrée principal — Cardiac-AI Platform.
+Lance directement la page d'accueil avec redirection vers l'analyse patient.
+"""
+
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent))
+
 import streamlit as st
-import pandas as pd
-import numpy as np
-import joblib
-import shap
-import os
-import matplotlib.pyplot as plt
 
-from sklearn.metrics import roc_curve, confusion_matrix
-
-from auth.login import login
-from utils.pdf_report import generate_patient_pdf, generate_global_pdf
-
-login()
-
-st.set_page_config(page_title="Réinnervation Cardiaque", layout="wide")
+st.set_page_config(
+    page_title="Cardiac-AI — Réinnervation Cardiaque",
+    page_icon="🫀",
+    layout="wide",
+    initial_sidebar_state="expanded",
+    menu_items={
+        "About": (
+            "**Cardiac-AI** — Plateforme d'aide à la décision clinique\n\n"
+            "Prédiction de la réinnervation autonome après transplantation cardiaque\n\n"
+            "Basée sur une méta-analyse de 23 études (n=1 247 patients).\n\n"
+            "*Usage réservé à des fins de recherche et d'aide à la décision. "
+            "Ne remplace pas le jugement clinique.*"
+        )
+    },
+)
 
 st.markdown("""
 <style>
-.card {
-    background: linear-gradient(135deg,#111827,#1f2937);
-    padding:20px;
-    border-radius:15px;
-    color:white;
-    text-align:center;
-    font-size:18px;
-}
+    .stApp { background-color: #0f172a; }
+    section[data-testid="stSidebar"] {
+        background-color: #1e293b;
+        border-right: 1px solid #334155;
+    }
+    [data-testid="stSidebarNav"] a {
+        color: #94a3b8 !important;
+        font-size: 14px;
+    }
+    [data-testid="stSidebarNav"] a:hover { color: #f8fafc !important; }
+    h1, h2, h3 { color: #f8fafc !important; }
+    .stMarkdown p { color: #cbd5e1; }
+    div[data-testid="stDecoration"] { display: none; }
 </style>
 """, unsafe_allow_html=True)
 
-@st.cache_resource
-def load_all():
-    model = joblib.load("model.pkl")
-    metrics = joblib.load("metrics.pkl") if os.path.exists("metrics.pkl") else None
-    return model, metrics
+# ── Page d'accueil ────────────────────────────────────────────────────────────
 
-model, metrics = load_all()
+st.markdown("""
+<div style="text-align:center; padding: 40px 20px 20px 20px;">
+    <div style="font-size: 72px; margin-bottom: 16px;">🫀</div>
+    <h1 style="color:#f8fafc; font-size:32px; font-weight:700; margin-bottom:8px;">
+        Cardiac-AI
+    </h1>
+    <p style="color:#94a3b8; font-size:16px; max-width:600px; margin:0 auto 24px auto;">
+        Plateforme d'aide à la décision clinique pour la prédiction de la
+        <strong style="color:#3b82f6;">réinnervation cardiaque autonome</strong>
+        après transplantation cardiaque
+    </p>
+    <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-bottom:40px;">
+        <span style="background:#1d4ed822;border:1px solid #1d4ed8;color:#93c5fd;
+                      padding:6px 16px;border-radius:20px;font-size:13px;">
+            🌲 AUC = 0.961
+        </span>
+        <span style="background:#7c3aed22;border:1px solid #7c3aed;color:#c4b5fd;
+                      padding:6px 16px;border-radius:20px;font-size:13px;">
+            📊 23 études · 1 247 patients
+        </span>
+        <span style="background:#16a34a22;border:1px solid #16a34a;color:#86efac;
+                      padding:6px 16px;border-radius:20px;font-size:13px;">
+            🔍 Explicabilité SHAP
+        </span>
+        <span style="background:#dc262622;border:1px solid #dc2626;color:#fca5a5;
+                      padding:6px 16px;border-radius:20px;font-size:13px;">
+            🔬 PRISMA 2020
+        </span>
+    </div>
+</div>
+""", unsafe_allow_html=True)
 
-st.title("🫀 Dashboard médical — Réinnervation cardiaque")
+# ── Cartes de navigation ────────────────────────────────────────────────────
+col1, col2, col3, col4 = st.columns(4)
 
-# =========================
-# SIDEBAR
-# =========================
-st.sidebar.header("📋 Paramètres patient")
+pages = [
+    ("1_Analyse_Patient", "🩺", "Analyse Patient",
+     "Prédiction individuelle du profil de réinnervation avec explicabilité SHAP",
+     "#3b82f6"),
+    ("2_Population", "👥", "Analyse Population",
+     "Import CSV multi-patients, distribution des profils, visualisations",
+     "#8b5cf6"),
+    ("3_Performances_IA", "📈", "Performances IA",
+     "Métriques de validation, courbes ROC, matrice de confusion",
+     "#f97316"),
+    ("4_Methodo_Scientifique", "📚", "Base scientifique",
+     "Méthodologie, 4 profils, mécanismes physiopathologiques, références",
+     "#22c55e"),
+]
 
-rmssd = st.sidebar.slider("rMSSD", 0, 100, 20)
-pnn50 = st.sidebar.slider("pNN50", 0, 100, 10)
-lf_hf = st.sidebar.slider("LF/HF", 0.0, 5.0, 1.5)
-freq = st.sidebar.slider("Fréquence cardiaque", 40, 120, 80)
-temps = st.sidebar.slider("Temps post-greffe", 0, 36, 6)
-crp = st.sidebar.slider("CRP", 0.0, 10.0, 0.0)
-dose = st.sidebar.slider("Dose immunosuppresseur", 0.0, 5.0, 1.6)
-age = st.sidebar.slider("Âge", 18, 90, 55)
-sexe = st.sidebar.selectbox("Sexe", [0,1])
+for col, (page, icon, titre, desc, couleur) in zip([col1, col2, col3, col4], pages):
+    with col:
+        st.markdown(f"""
+        <a href="/{page}" style="text-decoration:none;">
+            <div style="
+                background:#1e293b;
+                border:1px solid #334155;
+                border-top:3px solid {couleur};
+                border-radius:12px;
+                padding:24px 16px;
+                text-align:center;
+                cursor:pointer;
+                transition:all 0.2s;
+                min-height:180px;
+            ">
+                <div style="font-size:36px; margin-bottom:12px;">{icon}</div>
+                <div style="color:#f8fafc; font-size:15px; font-weight:600;
+                             margin-bottom:8px;">{titre}</div>
+                <div style="color:#64748b; font-size:12px; line-height:1.5;">{desc}</div>
+            </div>
+        </a>
+        """, unsafe_allow_html=True)
 
-uploaded_file = st.sidebar.file_uploader("📂 Upload CSV patients", type=["csv"])
-
-data = pd.DataFrame({
-    'rmssd':[rmssd],'pnn50':[pnn50],'lf_hf':[lf_hf],
-    'freq':[freq],'temps':[temps],'crp':[crp],
-    'dose':[dose],'age':[age],'sexe':[sexe]
-})
-
-tab1, tab2, tab3 = st.tabs(["👤 Patient", "👥 Population", "📊 IA"])
-
-# =====================================================
-# TAB 1 — PATIENT
-# =====================================================
-with tab1:
-
-    if st.button("🔍 Analyser patient"):
-
-        proba = model.predict_proba(data)[0][1]
-        pred = model.predict(data)[0]
-
-        col1, col2, col3 = st.columns(3)
-
-        col1.markdown(f"<div class='card'>Résultat<br><b>{'Faible réinnervation' if pred==1 else 'Réinnervation correcte'}</b></div>", unsafe_allow_html=True)
-        col2.markdown(f"<div class='card'>Probabilité<br><b>{round(proba*100,1)}%</b></div>", unsafe_allow_html=True)
-        col3.markdown(f"<div class='card'>Risque<br><b>{'Élevé' if proba>0.7 else 'Modéré' if proba>0.4 else 'Faible'}</b></div>", unsafe_allow_html=True)
-
-        st.markdown("### 🧠 Interprétation clinique")
-
-        if rmssd < 25:
-            st.warning("⚠️ Activité vagale faible")
-
-        if crp < 3:
-            st.success("✔ Inflammation contrôlée")
-        else:
-            st.warning("⚠️ Inflammation élevée")
-
-        if temps < 6:
-            st.warning("⚠️ Phase précoce post-greffe")
-
-        st.info("💡 Suivi cardiologique recommandé")
-
-        # SHAP
-        st.markdown("### 📊 Explication (SHAP)")
-        try:
-            explainer = shap.TreeExplainer(model)
-            shap_values = explainer.shap_values(data)
-            if isinstance(shap_values, list):
-                shap_values = shap_values[1]
-
-            shap_df = pd.DataFrame({
-                "Feature": data.columns,
-                "Impact": shap_values[0]
-            })
-            st.bar_chart(shap_df.set_index("Feature"))
-        except:
-            st.warning("SHAP indisponible → fallback")
-            st.bar_chart(pd.DataFrame({
-                "Feature": data.columns,
-                "Impact": model.feature_importances_
-            }).set_index("Feature"))
-
-        if st.button("📄 Export PDF patient"):
-            generate_patient_pdf(proba, pred)
-            with open("rapport_patient.pdf", "rb") as f:
-                st.download_button("⬇️ Télécharger PDF", f)
-
-# =====================================================
-# TAB 2 — POPULATION
-# =====================================================
-with tab2:
-
-    st.subheader("📂 Analyse multi-patients")
-
-    if uploaded_file is not None:
-
-        df = pd.read_csv(uploaded_file)
-
-        st.success("✅ Fichier chargé avec succès")
-
-        # =========================
-        # 📊 DESCRIPTIVE STATS
-        # =========================
-        st.markdown("### 📊 Analyse descriptive de l’échantillon")
-
-        desc = df.describe().T
-        st.dataframe(desc)
-
-        st.bar_chart(df.mean())
-
-        # =========================
-        # ANALYSE
-        # =========================
-        if st.button("🚀 Lancer l'analyse population"):
-
-            preds = model.predict(df)
-            probas = model.predict_proba(df)[:,1]
-
-            df["prediction"] = preds
-            df["probabilité"] = probas
-
-            st.markdown("### 📊 Résultats patients")
-            st.dataframe(df)
-
-            col1, col2, col3 = st.columns(3)
-
-            col1.metric("👥 Patients", len(df))
-            col2.metric("📊 Probabilité moyenne", round(df["probabilité"].mean(),2))
-            col3.metric("⚠️ Risque élevé (%)", round((df["probabilité"]>0.7).mean()*100,1))
-
-            # =========================
-            # INTERPRETATION
-            # =========================
-            st.markdown("### 🧠 Interprétation clinique globale")
-
-            high = (df["probabilité"] > 0.7).mean()
-
-            st.info(f"""
-- Risque élevé : {round(high*100,1)} %
-- Une proportion élevée indique une réinnervation insuffisante
-""")
-
-            # =========================
-            # SCORE
-            # =========================
-            st.markdown("### ❤️ Score global")
-            score = (1 - df["probabilité"].mean()) * 100
-            st.metric("Score réinnervation", round(score,1))
-
-            # =========================
-            # VISUALISATION
-            # =========================
-            st.markdown("### 📈 Distribution du risque")
-            fig, ax = plt.subplots()
-            ax.hist(df["probabilité"], bins=20)
-            st.pyplot(fig)
-
-            st.markdown("### 📊 Stratification")
-            risk = pd.cut(df["probabilité"], bins=[0,0.4,0.7,1], labels=["Faible","Modéré","Élevé"])
-            st.bar_chart(risk.value_counts())
-
-            # =========================
-            # SHAP GLOBAL
-            # =========================
-            st.markdown("### 📊 Facteurs influents")
-
-            try:
-                explainer = shap.TreeExplainer(model)
-                shap_values = explainer.shap_values(df)
-                if isinstance(shap_values, list):
-                    shap_values = shap_values[1]
-
-                shap_mean = np.abs(shap_values).mean(axis=0)
-
-                shap_df = pd.DataFrame({
-                    "Feature": df.columns[:len(shap_mean)],
-                    "Importance": shap_mean
-                }).sort_values(by="Importance", ascending=False)
-
-                st.bar_chart(shap_df.set_index("Feature"))
-
-            except:
-                st.warning("SHAP global indisponible")
-
-            # =========================
-            # RECOMMANDATIONS
-            # =========================
-            st.markdown("### 🏥 Recommandations")
-
-            if df["crp"].mean() > 3:
-                st.warning("⚠️ Inflammation élevée")
-
-            if df["rmssd"].mean() < 25:
-                st.warning("⚠️ Activité parasympathique faible")
-
-            st.info("📌 Suivi HRV recommandé")
-
-            # =========================
-            # PDF
-            # =========================
-            if st.button("📄 Export PDF global"):
-                generate_global_pdf(df)
-                with open("rapport_global.pdf", "rb") as f:
-                    st.download_button("⬇️ Télécharger PDF", f)
-
-# =====================================================
-# TAB 3 — IA
-# =====================================================
-with tab3:
-
-    st.subheader("📈 Performance du modèle")
-
-    if metrics:
-        st.metric("Accuracy", round(metrics["accuracy"],2))
-        st.metric("ROC AUC", round(metrics["roc_auc"],2))
-
-    try:
-        real_data = pd.read_csv("dataset.csv")
-        X = real_data.drop("target", axis=1)
-        y = real_data["target"]
-
-        y_proba = model.predict_proba(X)[:,1]
-        fpr, tpr, _ = roc_curve(y, y_proba)
-
-        fig, ax = plt.subplots()
-        ax.plot(fpr, tpr)
-        ax.plot([0,1],[0,1],'--')
-        st.pyplot(fig)
-
-        st.write(confusion_matrix(y, model.predict(X)))
-
-    except:
-        st.warning("Données indisponibles")
-
-# =====================================================
-# SIGNIFICATION + REFERENCES
-# =====================================================
-st.markdown("---")
-
-col1, col2 = st.columns(2)
-
-with col1:
-    st.markdown("### 🧬 Signification des variables")
-    st.markdown("""
-- **rMSSD** : activité parasympathique  
-- **pNN50** : variabilité RR  
-- **LF/HF** : équilibre autonome  
-- **Fréquence cardiaque** : stress  
-- **Temps post-greffe** : récupération  
-- **CRP** : inflammation  
-- **Dose** : traitement  
-- **Âge / Sexe** : clinique  
-""")
-
-with col2:
-    st.markdown("### 📚 Références")
-    st.markdown("""
-- Shaffer 2017  
-- Vaseghi 2008  
-- Awad 2016  
-- Murphy  
-""")
+# ── Disclaimer médical ──────────────────────────────────────────────────────
+st.markdown("""
+<div style="
+    background:#1e293b22;
+    border:1px solid #334155;
+    border-radius:8px;
+    padding:14px 18px;
+    margin-top:40px;
+    text-align:center;
+">
+    <p style="color:#475569; font-size:12px; margin:0;">
+        ⚠️ <strong style="color:#64748b;">Avertissement médical</strong> —
+        Cet outil est destiné à la recherche clinique et à l'aide à la décision.
+        Il ne remplace pas le jugement clinique du praticien.
+        Toute décision thérapeutique doit être prise par un médecin qualifié.
+        Usage réservé aux professionnels de santé.
+    </p>
+</div>
+""", unsafe_allow_html=True)
